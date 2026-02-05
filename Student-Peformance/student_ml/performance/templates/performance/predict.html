@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Student Performance Predictor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0f12;
+            --surface: #18181c;
+            --border: #2a2a2e;
+            --text: #e4e4e7;
+            --muted: #71717a;
+            --accent: #a78bfa;
+            --accent-dim: rgba(167, 139, 250, 0.15);
+            --success: #34d399;
+            --error: #f87171;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'DM Sans', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 1rem;
+            line-height: 1.5;
+        }
+        .wrap {
+            max-width: 420px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 0 0.25rem 0;
+            letter-spacing: -0.02em;
+        }
+        .sub {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .field {
+            margin-bottom: 1.25rem;
+        }
+        .field:last-of-type { margin-bottom: 0; }
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 0.35rem;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            font: inherit;
+            font-size: 0.95rem;
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+        input[type="number"]::placeholder { color: var(--muted); }
+        .hint { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        input[type="checkbox"] {
+            width: 1.1rem;
+            height: 1.1rem;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+        .row label { margin-bottom: 0; }
+        .btn {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #0f0f12;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1.25rem;
+            transition: filter 0.15s, transform 0.1s;
+        }
+        .btn:hover { filter: brightness(1.1); }
+        .btn:active { transform: scale(0.99); }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #result {
+            display: none;
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+        #result.success {
+            display: block;
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: var(--success);
+        }
+        #result.error {
+            display: block;
+            background: rgba(248, 113, 113, 0.12);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            color: var(--error);
+        }
+        .score { font-size: 1.5rem; }
+        .link {
+            display: inline-block;
+            margin-top: 1.5rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+            text-decoration: none;
+        }
+        .link:hover { color: var(--accent); }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1>Student Performance Predictor</h1>
+        <p class="sub">Enter student data to predict performance index.</p>
+
+        <div class="card">
+            <form id="predict-form">
+                <div class="field">
+                    <label for="hours_studied">Hours studied (per day)</label>
+                    <input type="number" id="hours_studied" name="hours_studied" min="1" max="12" placeholder="1–12" required>
+                    <p class="hint">1–12 hours</p>
+                </div>
+                <div class="field">
+                    <label for="previous_scores">Previous scores</label>
+                    <input type="number" id="previous_scores" name="previous_scores" min="0" max="100" placeholder="0–100" required>
+                    <p class="hint">0–100</p>
+                </div>
+                <div class="field">
+                    <label for="sleep_hours">Sleep hours</label>
+                    <input type="number" id="sleep_hours" name="sleep_hours" min="4" max="10" placeholder="4–10" required>
+                    <p class="hint">4–10 hours</p>
+                </div>
+                <div class="field">
+                    <label for="sample_papers">Sample papers practiced</label>
+                    <input type="number" id="sample_papers" name="sample_papers" min="0" max="20" placeholder="0–20" required>
+                    <p class="hint">0–20</p>
+                </div>
+                <div class="field">
+                    <div class="row">
+                        <input type="checkbox" id="extracurricular" name="extracurricular">
+                        <label for="extracurricular">Extracurricular activities</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn" id="submit-btn">Predict</button>
+            </form>
+            <div id="result" role="alert"></div>
+        </div>
+
+        <a class="link" href="/">← API info</a>
+    </div>
+
+    <script>
+        const form = document.getElementById('predict-form');
+        const resultEl = document.getElementById('result');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function getCookie(name) {
+            let v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+            return v ? v[2] : null;
+        }
+
+        function showResult(msg, isError) {
+            resultEl.textContent = msg;
+            resultEl.className = isError ? 'error' : 'success';
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            resultEl.removeAttribute('class');
+            resultEl.textContent = '';
+
+            const payload = {
+                hours_studied: parseInt(form.hours_studied.value, 10),
+                previous_scores: parseInt(form.previous_scores.value, 10),
+                sleep_hours: parseInt(form.sleep_hours.value, 10),
+                sample_papers: parseInt(form.sample_papers.value, 10),
+                extracurricular: form.extracurricular.checked
+            };
+
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || getCookie('csrftoken');
+
+            try {
+                const r = await fetch('/api/predict/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrf || ''
+                    },
+                    body: JSON.stringify(payload),
+                    credentials: 'same-origin'
+                });
+                const data = await r.json();
+
+                if (!r.ok) {
+                    showResult(data.error || 'Request failed', true);
+                    return;
+                }
+                showResult('Predicted performance index: ' + data.predicted_performance_index, false);
+            } catch (err) {
+                showResult('Network error: ' + err.message, true);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
